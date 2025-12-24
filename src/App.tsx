@@ -4,7 +4,7 @@ import { SpotifyLogo, InstagramLogo, YoutubeLogo, QrCode, X, Copy, Check } from 
 import { toast, Toaster } from 'sonner'
 import { QRCodeSVG } from 'qrcode.react'
 import { VideoBackground } from '@/components/VideoBackground'
-import logoImage from '@/assets/images/doncicciologo.png'
+import logoImage from '@/assets/images/logo.webp'
 
 function App() {
   const [qrModalOpen, setQrModalOpen] = useState(false)
@@ -27,13 +27,13 @@ function App() {
   const socialLinks = [
     {
       name: 'Spotify',
-      url: 'https://open.spotify.com/artist/YOUR_SPOTIFY_ID',
+      url: 'https://open.spotify.com/artist/29ikaIXkgcZRv5LgQZwauv',
       icon: SpotifyLogo,
       color: 'hover:text-[#1DB954] hover:border-[#1DB954]/50',
     },
     {
       name: 'Instagram',
-      url: 'https://instagram.com/donciccio',
+      url: 'https://www.instagram.com/donciccio__/',
       icon: InstagramLogo,
       color: 'hover:text-[#E4405F] hover:border-[#E4405F]/50',
     },
@@ -66,9 +66,9 @@ function App() {
 
       {/* Main Content - Centered */}
       <div className="absolute inset-0 flex flex-col items-center justify-center z-10 px-6">
-        {/* Logo */}
+        {/* Logo - Circular */}
         <motion.div
-          className="mb-4"
+          className="mb-4 rounded-full overflow-hidden bg-black/30 backdrop-blur-sm border-2 border-white/20 shadow-2xl"
           initial={{ opacity: 0, scale: 0.5 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
@@ -76,7 +76,7 @@ function App() {
           <img 
             src={logoImage} 
             alt="Don Ciccio" 
-            className="w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 object-contain drop-shadow-2xl"
+            className="w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 object-cover"
           />
         </motion.div>
 
