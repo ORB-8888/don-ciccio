@@ -79,17 +79,40 @@ function App() {
 
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden">
-      {/* YouTube Video Background - Hero Section */}
+      {/* Video Background - Hero Section */}
+      {/* NOTE: YouTube embeds don't work as backgrounds due to their restrictions (Error 153) */}
+      {/* To use a video background, you need to: */}
+      {/* 1. Download the video from YouTube */}
+      {/* 2. Upload it to your S3 bucket or put in /src/assets/videos/ */}
+      {/* 3. Uncomment the video element below and update the src */}
       <motion.div 
         className="fixed inset-0 z-0 overflow-hidden"
         style={{ opacity: videoOpacity }}
       >
-        <div className="absolute inset-0 bg-black/40 z-10" />
-        <iframe
-          className="absolute top-1/2 left-1/2 w-[300vw] h-[300vh] -translate-x-1/2 -translate-y-1/2 pointer-events-none"
-          src="https://www.youtube.com/embed/x0s-dRuwKlI?autoplay=1&mute=1&loop=1&playlist=x0s-dRuwKlI&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&origin=https://donciccio.com"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          style={{ border: 'none' }}
+        <div className="absolute inset-0 bg-black/50 z-10" />
+        {/* Self-hosted video - uncomment when you have the video file */}
+        {/* 
+        <video
+          className="absolute top-1/2 left-1/2 min-w-full min-h-full w-auto h-auto -translate-x-1/2 -translate-y-1/2 object-cover"
+          autoPlay
+          muted
+          loop
+          playsInline
+        >
+          <source src="https://don-ciccio.s3.eu-central-1.amazonaws.com/background-video.mp4" type="video/mp4" />
+        </video>
+        */}
+        {/* Fallback: Animated gradient background until video is ready */}
+        <motion.div 
+          className="absolute inset-0 bg-gradient-to-br from-background via-background to-primary/20"
+          animate={{
+            background: [
+              'linear-gradient(135deg, oklch(0.13 0.02 285) 0%, oklch(0.15 0.03 285) 50%, oklch(0.18 0.08 195) 100%)',
+              'linear-gradient(135deg, oklch(0.15 0.03 285) 0%, oklch(0.13 0.02 285) 50%, oklch(0.20 0.10 25) 100%)',
+              'linear-gradient(135deg, oklch(0.13 0.02 285) 0%, oklch(0.15 0.03 285) 50%, oklch(0.18 0.08 195) 100%)',
+            ]
+          }}
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
         />
       </motion.div>
 
