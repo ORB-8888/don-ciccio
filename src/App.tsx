@@ -4,7 +4,7 @@ import { SpotifyLogo, InstagramLogo, YoutubeLogo, QrCode, X, Copy, Check, CaretL
 import { toast, Toaster } from 'sonner'
 import { QRCodeSVG } from 'qrcode.react'
 import { VideoCarousel } from '@/components/VideoBackground'
-import logoImage from '@/assets/images/logo.webp'
+import { DCLogo } from '@/components/DCLogo'
 
 // YouTube video IDs for the background carousel
 const backgroundVideos = [
@@ -162,19 +162,10 @@ function App() {
 
       {/* Main Content - Centered */}
       <div className="absolute inset-0 flex flex-col items-center justify-center z-10 px-6">
-        {/* Logo - Circular */}
-        <motion.div
-          className="mb-4 rounded-full overflow-hidden bg-black/30 backdrop-blur-sm border-2 border-white/20 shadow-2xl"
-          initial={{ opacity: 0, scale: 0.5 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <img 
-            src={logoImage} 
-            alt="Don Ciccio" 
-            className="w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 object-cover"
-          />
-        </motion.div>
+        {/* Minimalistic DC Logo */}
+        <div className="mb-6">
+          <DCLogo />
+        </div>
 
         {/* Artist Name */}
         <motion.h1

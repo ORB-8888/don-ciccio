@@ -27,9 +27,10 @@ export function VideoBackground({ youtubeId, isActive = true }: VideoBackgroundP
           minWidth: '100%',
           minHeight: '56.25vw',
         }}
-        src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&mute=1&loop=1&playlist=${youtubeId}&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&disablekb=1&fs=0&iv_load_policy=3`}
+        src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&mute=1&loop=1&playlist=${youtubeId}&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&disablekb=1&fs=0&iv_load_policy=3&start=0&enablejsapi=1&origin=${window.location.origin}`}
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         title="Background Video"
+        loading="eager"
       />
     </motion.div>
   )
