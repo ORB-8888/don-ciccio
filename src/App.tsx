@@ -27,7 +27,7 @@ function App() {
     setCurrentVideoIndex((prev) => (prev - 1 + backgroundVideos.length) % backgroundVideos.length)
   }
 
-  const websiteUrl = 'https://donciccio.com'
+  const websiteUrl = 'https://donciccio.live'
   const email = 'ddonciccio@gmail.com'
 
   const copyLink = async () => {
