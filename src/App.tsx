@@ -80,39 +80,18 @@ function App() {
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden">
       {/* Video Background - Hero Section */}
-      {/* NOTE: YouTube embeds don't work as backgrounds due to their restrictions (Error 153) */}
-      {/* To use a video background, you need to: */}
-      {/* 1. Download the video from YouTube */}
-      {/* 2. Upload it to your S3 bucket or put in /src/assets/videos/ */}
-      {/* 3. Uncomment the video element below and update the src */}
       <motion.div 
         className="fixed inset-0 z-0 overflow-hidden"
         style={{ opacity: videoOpacity }}
       >
-        <div className="absolute inset-0 bg-black/50 z-10" />
-        {/* Self-hosted video - uncomment when you have the video file */}
-        {/* 
-        <video
-          className="absolute top-1/2 left-1/2 min-w-full min-h-full w-auto h-auto -translate-x-1/2 -translate-y-1/2 object-cover"
-          autoPlay
-          muted
-          loop
-          playsInline
-        >
-          <source src="https://don-ciccio.s3.eu-central-1.amazonaws.com/background-video.mp4" type="video/mp4" />
-        </video>
-        */}
-        {/* Fallback: Animated gradient background until video is ready */}
-        <motion.div 
-          className="absolute inset-0 bg-gradient-to-br from-background via-background to-primary/20"
-          animate={{
-            background: [
-              'linear-gradient(135deg, oklch(0.13 0.02 285) 0%, oklch(0.15 0.03 285) 50%, oklch(0.18 0.08 195) 100%)',
-              'linear-gradient(135deg, oklch(0.15 0.03 285) 0%, oklch(0.13 0.02 285) 50%, oklch(0.20 0.10 25) 100%)',
-              'linear-gradient(135deg, oklch(0.13 0.02 285) 0%, oklch(0.15 0.03 285) 50%, oklch(0.18 0.08 195) 100%)',
-            ]
-          }}
-          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+        <div className="absolute inset-0 bg-black/60 z-10" />
+        {/* YouTube Video Background - using youtube-nocookie for better embedding */}
+        <iframe
+          className="absolute top-1/2 left-1/2 w-[177.78vh] min-w-full min-h-[56.25vw] h-auto -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+          src="https://www.youtube-nocookie.com/embed/x0s-dRuwKlI?autoplay=1&mute=1&loop=1&playlist=x0s-dRuwKlI&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&disablekb=1&fs=0&iv_load_policy=3"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          style={{ border: 'none' }}
+          title="Background Video"
         />
       </motion.div>
 
@@ -535,91 +514,87 @@ function ContactSection({ text, email, copied, copyEmail }: any) {
   return (
     <section ref={ref} className="min-h-screen py-32 px-8 relative">
       <div className="max-w-7xl mx-auto">
-        <div className="grid md:grid-cols-2 gap-16">
-          <motion.div
-            initial={{ opacity: 0, x: -100 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.8, type: "spring" }}
-            className="space-y-8"
+        {/* QR Code Section - First */}
+        <motion.div
+          initial={{ opacity: 0, y: 50 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, type: "spring" }}
+          className="mb-16"
+        >
+          <motion.h3 
+            className="font-passion text-5xl md:text-7xl gradient-text-2 mb-6 text-center"
+            animate={{
+              backgroundPosition: ['0% 50%', '100% 50%', '0% 50%'],
+            }}
+            transition={{ duration: 5, repeat: Infinity }}
           >
-            <div>
-              <motion.h3 
-                className="font-anton text-5xl md:text-7xl text-outline mb-6"
-                whileInView={{
-                  textShadow: [
-                    '0 0 0px transparent',
-                    '0 0 30px oklch(0.82 0.15 195 / 0.5)',
-                    '0 0 0px transparent',
-                  ]
-                }}
-                transition={{ duration: 3, repeat: Infinity }}
-              >
-                {text.email}
-              </motion.h3>
-              <motion.button
-                onClick={copyEmail}
-                className="w-full glassmorphic p-8 rounded-lg border-2 border-primary/30 hover:border-primary transition-all group"
-                whileHover={{ scale: 1.02, borderColor: 'oklch(0.82 0.15 195)' }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-2xl font-medium break-all">
-                    {email}
-                  </span>
-                  <motion.div
-                    animate={{ rotate: copied ? 360 : 0 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    {copied ? (
-                      <Check size={32} weight="bold" className="text-primary" />
-                    ) : (
-                      <Copy size={32} className="text-primary" />
-                    )}
-                  </motion.div>
-                </div>
-                <p className="text-sm text-muted-foreground text-left">
-                  Click to copy
-                </p>
-              </motion.button>
-            </div>
-          </motion.div>
+            {text.qr}
+          </motion.h3>
+          <div className="glassmorphic p-12 rounded-lg flex flex-col items-center justify-center max-w-md mx-auto">
+            <motion.div
+              className="bg-foreground p-6 rounded-lg mb-6"
+              whileHover={{ scale: 1.1, rotate: 5 }}
+              transition={{ type: "spring", stiffness: 300 }}
+            >
+              <QRCodeSVG
+                value={window.location.href}
+                size={240}
+                level="H"
+                includeMargin={true}
+              />
+            </motion.div>
+            <p className="text-sm text-muted-foreground text-center">
+              Use your phone camera
+            </p>
+          </div>
+        </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, x: 100 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.8, delay: 0.2, type: "spring" }}
-            className="space-y-8"
+        {/* Email/Collaborations Section - Below QR */}
+        <motion.div
+          initial={{ opacity: 0, y: 50 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, delay: 0.2, type: "spring" }}
+          className="max-w-xl mx-auto"
+        >
+          <motion.h3 
+            className="font-anton text-5xl md:text-7xl text-outline mb-6 text-center"
+            whileInView={{
+              textShadow: [
+                '0 0 0px transparent',
+                '0 0 30px oklch(0.82 0.15 195 / 0.5)',
+                '0 0 0px transparent',
+              ]
+            }}
+            transition={{ duration: 3, repeat: Infinity }}
           >
-            <div>
-              <motion.h3 
-                className="font-passion text-5xl md:text-7xl gradient-text-2 mb-6"
-                animate={{
-                  backgroundPosition: ['0% 50%', '100% 50%', '0% 50%'],
-                }}
-                transition={{ duration: 5, repeat: Infinity }}
+            {text.email}
+          </motion.h3>
+          <motion.button
+            onClick={copyEmail}
+            className="w-full glassmorphic p-8 rounded-lg border-2 border-primary/30 hover:border-primary transition-all group"
+            whileHover={{ scale: 1.02, borderColor: 'oklch(0.82 0.15 195)' }}
+            whileTap={{ scale: 0.98 }}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <span className="text-2xl font-medium break-all">
+                {email}
+              </span>
+              <motion.div
+                animate={{ rotate: copied ? 360 : 0 }}
+                transition={{ duration: 0.3 }}
               >
-                {text.qr}
-              </motion.h3>
-              <div className="glassmorphic p-12 rounded-lg flex flex-col items-center justify-center">
-                <motion.div
-                  className="bg-foreground p-6 rounded-lg mb-6"
-                  whileHover={{ scale: 1.1, rotate: 5 }}
-                  transition={{ type: "spring", stiffness: 300 }}
-                >
-                  <QRCodeSVG
-                    value={window.location.href}
-                    size={240}
-                    level="H"
-                    includeMargin={true}
-                  />
-                </motion.div>
-                <p className="text-sm text-muted-foreground text-center">
-                  Use your phone camera
-                </p>
-              </div>
+                {copied ? (
+                  <Check size={32} weight="bold" className="text-primary" />
+                ) : (
+                  <Copy size={32} className="text-primary" />
+                )}
+              </motion.div>
             </div>
-          </motion.div>
-        </div>
+            <p className="text-sm text-muted-foreground text-left">
+              Click to copy
+            </p>
+          </motion.button>
+        </motion.div>
 
         <motion.div
           initial={{ opacity: 0, y: 50 }}
