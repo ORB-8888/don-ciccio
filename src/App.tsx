@@ -1,14 +1,31 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { SpotifyLogo, InstagramLogo, YoutubeLogo, QrCode, X, Copy, Check } from '@phosphor-icons/react'
+import { SpotifyLogo, InstagramLogo, YoutubeLogo, QrCode, X, Copy, Check, CaretLeft, CaretRight } from '@phosphor-icons/react'
 import { toast, Toaster } from 'sonner'
 import { QRCodeSVG } from 'qrcode.react'
-import { VideoBackground } from '@/components/VideoBackground'
+import { VideoCarousel } from '@/components/VideoBackground'
 import logoImage from '@/assets/images/logo.webp'
+
+// YouTube video IDs for the background carousel
+const backgroundVideos = [
+  'x0s-dRuwKlI',
+  '_RbfY437jCE',
+  'qIg87yZLcJI',
+  '6C3vW5dR2lo',
+]
 
 function App() {
   const [qrModalOpen, setQrModalOpen] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [currentVideoIndex, setCurrentVideoIndex] = useState(0)
+
+  const nextVideo = () => {
+    setCurrentVideoIndex((prev) => (prev + 1) % backgroundVideos.length)
+  }
+
+  const prevVideo = () => {
+    setCurrentVideoIndex((prev) => (prev - 1 + backgroundVideos.length) % backgroundVideos.length)
+  }
 
   const websiteUrl = 'https://donciccio.com'
   const email = 'ddonciccio@gmail.com'
@@ -47,11 +64,90 @@ function App() {
 
   return (
     <div className="fixed inset-0 overflow-hidden bg-black">
-      {/* Full-screen Video Background */}
-      <VideoBackground youtubeId="x0s-dRuwKlI" />
+      {/* Full-screen Video Background Carousel */}
+      <VideoCarousel videos={backgroundVideos} currentIndex={currentVideoIndex} />
 
       {/* Toast notifications */}
       <Toaster position="top-center" theme="dark" />
+
+      {/* Video Navigation - Left Button */}
+      <motion.button
+        onClick={prevVideo}
+        className="fixed left-4 sm:left-8 top-1/2 -translate-y-1/2 z-40 group"
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.8, delay: 1.2 }}
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.9 }}
+        title="Previous Video"
+      >
+        <div className="relative p-3 sm:p-4 bg-black/30 backdrop-blur-md border border-white/20 rounded-full text-white/60 group-hover:text-white group-hover:border-white/50 group-hover:bg-black/50 transition-all duration-300">
+          <CaretLeft className="w-6 h-6 sm:w-8 sm:h-8" weight="bold" />
+          {/* Animated ring */}
+          <motion.div
+            className="absolute inset-0 rounded-full border-2 border-white/30"
+            initial={{ scale: 1, opacity: 0 }}
+            whileHover={{ scale: 1.3, opacity: 1 }}
+            transition={{ duration: 0.3 }}
+          />
+          {/* Pulse effect */}
+          <motion.div
+            className="absolute inset-0 rounded-full bg-white/10"
+            animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0, 0.3] }}
+            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+          />
+        </div>
+      </motion.button>
+
+      {/* Video Navigation - Right Button */}
+      <motion.button
+        onClick={nextVideo}
+        className="fixed right-4 sm:right-8 top-1/2 -translate-y-1/2 z-40 group"
+        initial={{ opacity: 0, x: 20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.8, delay: 1.2 }}
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.9 }}
+        title="Next Video"
+      >
+        <div className="relative p-3 sm:p-4 bg-black/30 backdrop-blur-md border border-white/20 rounded-full text-white/60 group-hover:text-white group-hover:border-white/50 group-hover:bg-black/50 transition-all duration-300">
+          <CaretRight className="w-6 h-6 sm:w-8 sm:h-8" weight="bold" />
+          {/* Animated ring */}
+          <motion.div
+            className="absolute inset-0 rounded-full border-2 border-white/30"
+            initial={{ scale: 1, opacity: 0 }}
+            whileHover={{ scale: 1.3, opacity: 1 }}
+            transition={{ duration: 0.3 }}
+          />
+          {/* Pulse effect */}
+          <motion.div
+            className="absolute inset-0 rounded-full bg-white/10"
+            animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0, 0.3] }}
+            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+          />
+        </div>
+      </motion.button>
+
+      {/* Video Indicator Dots */}
+      <motion.div
+        className="fixed bottom-20 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 1.4 }}
+      >
+        {backgroundVideos.map((_, index) => (
+          <button
+            key={index}
+            onClick={() => setCurrentVideoIndex(index)}
+            className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full transition-all duration-300 ${
+              index === currentVideoIndex 
+                ? 'bg-white w-6 sm:w-8' 
+                : 'bg-white/40 hover:bg-white/60'
+            }`}
+            title={`Video ${index + 1}`}
+          />
+        ))}
+      </motion.div>
 
       {/* QR Code Button - Top Right */}
       <motion.button
