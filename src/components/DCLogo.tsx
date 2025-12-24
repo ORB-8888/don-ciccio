@@ -25,7 +25,7 @@ export function DCLogo() {
       <img 
         src={logoImage} 
         alt="Don Ciccio" 
-        className="relative z-10 w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 object-contain"
+        className="relative z-10 w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 object-contain"
       />
     </motion.div>
   )
