@@ -26,6 +26,7 @@ export function DCLogo() {
         src={logoImage} 
         alt="Don Ciccio" 
         className="relative z-10 w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 object-contain"
+        style={{ transform: 'translateX(5px)' }}
       />
     </motion.div>
   )
