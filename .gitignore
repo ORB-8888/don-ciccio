@@ -1,9 +1,7 @@
 # Logs
 logs
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
+bun-debug.log*
 pnpm-debug.log*
 lerna-debug.log*
 
@@ -30,5 +28,3 @@ packages
 pids
 .file-manifest
 .devcontainer/
-
-.spark-workbench-id

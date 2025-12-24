@@ -143,7 +143,7 @@ export function ContactSection({ language }: ContactSectionProps) {
           transition={{ delay: 0.8, duration: 0.8 }}
         >
           <p className="text-sm uppercase tracking-[0.3em] text-muted-foreground mb-2">
-            Don Ciccio © 2024
+            Don Ciccio © 2026
           </p>
           <p className="text-xs text-muted-foreground/60">
             Palermo, Italia

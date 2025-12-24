@@ -1,13 +1,12 @@
 import { useState, useRef } from 'react'
 import { motion, useScroll, useTransform, useInView } from 'framer-motion'
-import { useKV } from '@github/spark/hooks'
 import { Copy, Check, SpotifyLogo } from '@phosphor-icons/react'
 import { toast, Toaster } from 'sonner'
 import { QRCodeSVG } from 'qrcode.react'
 import logoImage from '@/assets/images/doncicciologo.png'
 
 function App() {
-  const [language, setLanguage] = useKV<'it' | 'en'>('language', 'it')
+  const [language, setLanguage] = useState<'it' | 'en'>('it')
   const { scrollYProgress } = useScroll()
   const [copied, setCopied] = useState(false)
   
@@ -22,43 +21,42 @@ function App() {
       subtitle: 'ARTISTA',
       location: 'PALERMO',
       scrollDown: 'Scorri per scoprire',
-      // Reworked Italian text for better flow - telling a cohesive story
-      intro: 'DON CICCIO',
-      tagline: 'La voce di Palermo',
-      mission1: 'Trasformo',
-      mission2: 'emozioni in musica',
-      mission3: 'e parole in',
-      mission4: 'connessioni',
-      passion1: 'Ogni canzone',
-      passion2: 'è un ponte',
-      passion3: 'tra me e te',
-      vision1: 'L\'arte non ha confini',
-      vision2: 'La musica unisce',
-      vision3: 'Le parole restano',
-      spotify: 'ASCOLTA LA MIA MUSICA',
-      email: 'COLLABORAZIONI',
-      qr: 'CONDIVIDI',
+      bio1: 'Sono Don Ciccio,',
+      bio2: 'un artista palermitano',
+      bio3: 'che cerca di far conoscere',
+      bio4: 'la sua musica',
+      bio5: 'attraverso l\'arte',
+      bio6: 'cercando di colpire',
+      bio7: 'con le parole',
+      why: 'Perché?',
+      reason1: 'Perché mi piace che l\'arte',
+      reason2: 'si diffonda il più possibile,',
+      reason3: 'e mi piace quando le persone',
+      reason4: 'si rivedono in quello che dico.',
+      spotify: 'ASCOLTA',
+      email: 'BUSINESS',
+      qr: 'SCANSIONA',
       copied: 'Email copiata!',
     },
     en: {
       subtitle: 'ARTIST',
       location: 'PALERMO',
       scrollDown: 'Scroll to discover',
-      intro: 'DON CICCIO',
-      tagline: 'The voice of Palermo',
-      mission1: 'I transform',
-      mission2: 'emotions into music',
-      mission3: 'and words into',
-      mission4: 'connections',
-      passion1: 'Every song',
-      passion2: 'is a bridge',
-      passion3: 'between me and you',
-      vision1: 'Art has no boundaries',
-      vision2: 'Music unites',
-      vision3: 'Words remain',
-      spotify: 'LISTEN TO MY MUSIC',
-      email: 'COLLABORATIONS',
-      qr: 'SHARE',
+      bio1: 'I\'m Don Ciccio,',
+      bio2: 'a Palermitan artist',
+      bio3: 'trying to spread',
+      bio4: 'my music',
+      bio5: 'through art',
+      bio6: 'aiming to strike',
+      bio7: 'with words',
+      why: 'Why?',
+      reason1: 'Because I love art',
+      reason2: 'spreading as much as possible,',
+      reason3: 'and I love when people',
+      reason4: 'see themselves in what I say.',
+      spotify: 'LISTEN',
+      email: 'BUSINESS',
+      qr: 'SCAN',
       copied: 'Email copied!',
     }
   }
@@ -607,7 +605,7 @@ function ContactSection({ text, email, copied, copyEmail }: any) {
             animate={{ opacity: [0.5, 1, 0.5] }}
             transition={{ duration: 3, repeat: Infinity }}
           >
-            Don Ciccio © 2024
+            Don Ciccio © 2026
           </motion.p>
           <p className="text-sm text-muted-foreground/60">
             Palermo, Italia

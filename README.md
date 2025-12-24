@@ -1,23 +1,52 @@
-# ✨ Welcome to Your Spark Template!
-You've just launched your brand-new Spark Template Codespace — everything’s fired up and ready for you to explore, build, and create with Spark!
+# 🎤 Don Ciccio - Artist Website
 
-This template is your blank canvas. It comes with a minimal setup to help you get started quickly with Spark development.
+A modern React + Vite artist portfolio website powered by **Bun**.
 
-🚀 What's Inside?
-- A clean, minimal Spark environment
-- Pre-configured for local development
-- Ready to scale with your ideas
-  
-🧠 What Can You Do?
+## 🚀 Quick Start
 
-Right now, this is just a starting point — the perfect place to begin building and testing your Spark applications.
+### Prerequisites
+- [Bun](https://bun.sh) installed (`curl -fsSL https://bun.sh/install | bash`)
 
-🧹 Just Exploring?
-No problem! If you were just checking things out and don’t need to keep this code:
+### Installation
 
-- Simply delete your Spark.
-- Everything will be cleaned up — no traces left behind.
+```bash
+# Install dependencies
+bun install
 
-📄 License For Spark Template Resources 
+# Start development server
+bun run dev
 
-The Spark Template files and resources from GitHub are licensed under the terms of the MIT license, Copyright GitHub, Inc.
+# Build for production
+bun run build
+
+# Preview production build
+bun run preview
+```
+
+## 📦 Tech Stack
+
+- **Runtime**: Bun
+- **Build Tool**: Vite
+- **Framework**: React 19
+- **Styling**: Tailwind CSS 4
+- **Animation**: Framer Motion
+- **UI Components**: Radix UI
+- **Language**: TypeScript
+
+## 🏗️ Project Structure
+
+```
+src/
+├── App.tsx           # Main application
+├── components/       # React components
+│   └── ui/           # Reusable UI components
+├── assets/           # Static assets
+├── hooks/            # Custom React hooks
+├── lib/              # Utility functions
+├── styles/           # CSS styles
+└── types/            # TypeScript type definitions
+```
+
+## 📄 License
+
+MIT License
