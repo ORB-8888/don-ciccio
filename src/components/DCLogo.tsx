@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import logoImage from '@/assets/images/logo.png'
 
 export function DCLogo() {
   return (
@@ -20,19 +21,12 @@ export function DCLogo() {
         transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
       />
 
-      {/* DC Text - Centered */}
-      <motion.span
-        className="relative z-10 text-6xl sm:text-7xl md:text-8xl font-black text-white tracking-tighter"
-        style={{ 
-          fontFamily: "'Bebas Neue', 'Anton', 'Passion One', sans-serif",
-          textShadow: '0 4px 30px rgba(255,255,255,0.1)'
-        }}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 0.3 }}
-      >
-        DC
-      </motion.span>
+      {/* Logo Image - Centered */}
+      <img 
+        src={logoImage} 
+        alt="Don Ciccio" 
+        className="relative z-10 w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 object-contain"
+      />
     </motion.div>
   )
 }
