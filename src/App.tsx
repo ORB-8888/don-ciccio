@@ -5,6 +5,7 @@ import { toast, Toaster } from 'sonner'
 import { QRCodeSVG } from 'qrcode.react'
 import { PreloadedVideoCarousel, type LoopMode } from '@/components/VideoBackground'
 import { DCLogo } from '@/components/DCLogo'
+import { PullToRefresh } from '@/components/PullToRefresh'
 
 // YouTube video IDs for the background carousel
 const backgroundVideos = [
@@ -65,7 +66,8 @@ function App() {
   ]
 
   return (
-    <div className="fixed inset-0 overflow-hidden bg-black">
+    <PullToRefresh>
+      <div className="fixed inset-0 overflow-hidden bg-black">
       {/* Full-screen Video Background Carousel */}
       <PreloadedVideoCarousel 
         videos={backgroundVideos} 
@@ -348,6 +350,7 @@ function App() {
         )}
       </AnimatePresence>
     </div>
+    </PullToRefresh>
   )
 }
 
