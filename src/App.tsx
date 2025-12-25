@@ -78,43 +78,41 @@ function App() {
       {/* Toast notifications */}
       <Toaster position="top-center" theme="dark" />
 
-      {/* Sound & Loop Controls - Top Left */}
-      <motion.div
-        className="fixed top-6 left-6 z-50 flex items-center gap-3"
+      {/* Mute/Unmute Button - Top Left */}
+      <motion.button
+        onClick={() => setIsMuted(!isMuted)}
+        className="fixed top-6 left-6 z-50 p-3 bg-black/50 backdrop-blur-md border border-white/20 rounded-full text-white/80 hover:text-white hover:border-white/40 transition-all"
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.8, delay: 0.8 }}
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.95 }}
+        title={isMuted ? 'Unmute' : 'Mute'}
       >
-        {/* Mute/Unmute Button */}
-        <motion.button
-          onClick={() => setIsMuted(!isMuted)}
-          className="p-3 bg-black/50 backdrop-blur-md border border-white/20 rounded-full text-white/80 hover:text-white hover:border-white/40 transition-all"
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.95 }}
-          title={isMuted ? 'Unmute' : 'Mute'}
-        >
-          {isMuted ? (
-            <SpeakerSlash className="w-6 h-6" weight="duotone" />
-          ) : (
-            <SpeakerHigh className="w-6 h-6" weight="duotone" />
-          )}
-        </motion.button>
+        {isMuted ? (
+          <SpeakerSlash className="w-6 h-6" weight="duotone" />
+        ) : (
+          <SpeakerHigh className="w-6 h-6" weight="duotone" />
+        )}
+      </motion.button>
 
-        {/* Loop Mode Toggle */}
-        <motion.button
-          onClick={() => setLoopMode(loopMode === 'all' ? 'one' : 'all')}
-          className="p-3 bg-black/50 backdrop-blur-md border border-white/20 rounded-full text-white/80 hover:text-white hover:border-white/40 transition-all"
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.95 }}
-          title={loopMode === 'all' ? 'Loop All Videos' : 'Loop Current Video'}
-        >
-          {loopMode === 'all' ? (
-            <Repeat className="w-6 h-6" weight="duotone" />
-          ) : (
-            <RepeatOnce className="w-6 h-6" weight="duotone" />
-          )}
-        </motion.button>
-      </motion.div>
+      {/* Loop Mode Toggle - Top Center */}
+      <motion.button
+        onClick={() => setLoopMode(loopMode === 'all' ? 'one' : 'all')}
+        className="fixed top-6 left-1/2 -translate-x-1/2 z-50 p-3 bg-black/50 backdrop-blur-md border border-white/20 rounded-full text-white/80 hover:text-white hover:border-white/40 transition-all"
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 0.8 }}
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.95 }}
+        title={loopMode === 'all' ? 'Loop All Videos' : 'Loop Current Video'}
+      >
+        {loopMode === 'all' ? (
+          <Repeat className="w-6 h-6" weight="duotone" />
+        ) : (
+          <RepeatOnce className="w-6 h-6" weight="duotone" />
+        )}
+      </motion.button>
 
       {/* Video Navigation - Left Button */}
       <motion.button
