@@ -82,6 +82,7 @@ export function VideoBackground({ youtubeId, isActive = true, isMuted = true, vo
   const playerRef = useRef<YTPlayer | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const playerIdRef = useRef(`yt-player-${youtubeId}-${Date.now()}`)
+  const isPlayerReady = useRef(false)
 
   const initPlayer = useCallback(async () => {
     await loadYouTubeAPI()
@@ -112,12 +113,7 @@ export function VideoBackground({ youtubeId, isActive = true, isMuted = true, vo
         onReady: (event) => {
           const player = event.target
           player.playVideo()
-          if (isMuted) {
-            player.mute()
-          } else {
-            player.unMute()
-            player.setVolume(volume)
-          }
+          isPlayerReady.current = true
           onPlayerReady?.(player)
         },
         onStateChange: (event) => {
@@ -129,7 +125,7 @@ export function VideoBackground({ youtubeId, isActive = true, isMuted = true, vo
         },
       },
     })
-  }, [youtubeId, isMuted, volume, onPlayerReady])
+  }, [youtubeId, onPlayerReady])
 
   useEffect(() => {
     if (isActive) {
@@ -140,19 +136,24 @@ export function VideoBackground({ youtubeId, isActive = true, isMuted = true, vo
       if (playerRef.current) {
         playerRef.current.destroy()
         playerRef.current = null
+        isPlayerReady.current = false
       }
     }
   }, [isActive, initPlayer])
 
-  // Update mute/volume when props change
+  // Update mute/volume when props change - without affecting video playback
   useEffect(() => {
-    if (!playerRef.current) return
+    if (!playerRef.current || !isPlayerReady.current) return
     
-    if (isMuted) {
-      playerRef.current.mute()
-    } else {
-      playerRef.current.unMute()
-      playerRef.current.setVolume(volume)
+    try {
+      if (isMuted) {
+        playerRef.current.mute()
+      } else {
+        playerRef.current.unMute()
+        playerRef.current.setVolume(volume)
+      }
+    } catch (e) {
+      // Player might not be fully ready yet
     }
   }, [isMuted, volume])
 
