@@ -41,6 +41,7 @@ interface VideoBackgroundProps {
   isMuted?: boolean
   volume?: number
   onPlayerReady?: (player: YTPlayer) => void
+  onVideoEnd?: () => void
 }
 
 // Load YouTube API once
@@ -78,11 +79,22 @@ const loadYouTubeAPI = (): Promise<void> => {
   })
 }
 
-export function VideoBackground({ youtubeId, isActive = true, isMuted = true, volume = 20, onPlayerReady }: VideoBackgroundProps) {
+export function VideoBackground({ youtubeId, isActive = true, isMuted = true, volume = 20, onPlayerReady, onVideoEnd }: VideoBackgroundProps) {
   const playerRef = useRef<YTPlayer | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const playerIdRef = useRef(`yt-player-${youtubeId}-${Date.now()}`)
   const isPlayerReady = useRef(false)
+  // Store current mute/volume state in refs to access in callbacks
+  const isMutedRef = useRef(isMuted)
+  const volumeRef = useRef(volume)
+  const onVideoEndRef = useRef(onVideoEnd)
+
+  // Keep refs in sync with props
+  useEffect(() => {
+    isMutedRef.current = isMuted
+    volumeRef.current = volume
+    onVideoEndRef.current = onVideoEnd
+  }, [isMuted, volume, onVideoEnd])
 
   const initPlayer = useCallback(async () => {
     await loadYouTubeAPI()
@@ -98,8 +110,7 @@ export function VideoBackground({ youtubeId, isActive = true, isMuted = true, vo
       playerVars: {
         autoplay: 1,
         mute: 1,
-        loop: 1,
-        playlist: youtubeId,
+        loop: 0, // Disable single video loop - we'll handle carousel loop
         controls: 0,
         showinfo: 0,
         rel: 0,
@@ -114,13 +125,22 @@ export function VideoBackground({ youtubeId, isActive = true, isMuted = true, vo
           const player = event.target
           player.playVideo()
           isPlayerReady.current = true
+          
+          // Apply current mute/volume state immediately after player is ready
+          // This maintains consistency when switching videos
+          if (isMutedRef.current) {
+            player.mute()
+          } else {
+            player.unMute()
+            player.setVolume(volumeRef.current)
+          }
+          
           onPlayerReady?.(player)
         },
         onStateChange: (event) => {
-          // Restart video if ended
+          // When video ends, go to next video in carousel
           if (event.data === window.YT.PlayerState.ENDED) {
-            playerRef.current?.seekTo(0, true)
-            playerRef.current?.playVideo()
+            onVideoEndRef.current?.()
           }
         },
       },
@@ -189,9 +209,10 @@ interface VideoCarouselProps {
   isMuted?: boolean
   volume?: number
   onPlayerReady?: (player: YTPlayer) => void
+  onVideoEnd?: () => void
 }
 
-export function VideoCarousel({ videos, currentIndex, isMuted = true, volume = 20, onPlayerReady }: VideoCarouselProps) {
+export function VideoCarousel({ videos, currentIndex, isMuted = true, volume = 20, onPlayerReady, onVideoEnd }: VideoCarouselProps) {
   return (
     <AnimatePresence mode="wait">
       <VideoBackground 
@@ -201,6 +222,7 @@ export function VideoCarousel({ videos, currentIndex, isMuted = true, volume = 2
         isMuted={isMuted}
         volume={volume}
         onPlayerReady={onPlayerReady}
+        onVideoEnd={onVideoEnd}
       />
     </AnimatePresence>
   )

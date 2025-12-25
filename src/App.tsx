@@ -72,6 +72,7 @@ function App() {
         currentIndex={currentVideoIndex}
         isMuted={isMuted}
         volume={volume}
+        onVideoEnd={nextVideo}
       />
 
       {/* Toast notifications */}
