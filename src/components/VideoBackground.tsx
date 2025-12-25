@@ -217,7 +217,7 @@ export function PreloadedVideoCarousel({
     }
   }, [initAllPlayers])
 
-  // Handle video switching
+  // Handle video switching - only when currentIndex changes
   useEffect(() => {
     if (!allLoaded) return
 
@@ -227,11 +227,11 @@ export function PreloadedVideoCarousel({
 
       try {
         if (index === currentIndex) {
-          // Active video: play, set volume, handle mute
+          // Active video: play from start, set volume, handle mute
           player.seekTo(0, true)
           player.playVideo()
           player.setVolume(100)
-          if (isMuted) {
+          if (isMutedRef.current) {
             player.mute()
           } else {
             player.unMute()
@@ -245,7 +245,7 @@ export function PreloadedVideoCarousel({
         // Player might not be ready
       }
     })
-  }, [currentIndex, allLoaded, videos, isMuted])
+  }, [currentIndex, allLoaded, videos])
 
   // Handle mute toggle for active video only
   useEffect(() => {
