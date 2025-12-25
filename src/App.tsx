@@ -92,7 +92,7 @@ function App() {
         className="fixed top-6 left-6 z-50 p-3 bg-black/50 backdrop-blur-md border border-white/20 rounded-full text-white/80 hover:text-white hover:border-white/40 transition-all"
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.8, delay: 0.8 }}
+        transition={{ duration: 0.5, delay: 0.1 }}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
         title={isMuted ? 'Unmute' : 'Mute'}
@@ -110,7 +110,7 @@ function App() {
         className="fixed top-6 left-1/2 -translate-x-1/2 z-50 p-3 bg-black/50 backdrop-blur-md border border-white/20 rounded-full text-white/80 hover:text-white hover:border-white/40 transition-all"
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 0.8 }}
+        transition={{ duration: 0.5, delay: 0.1 }}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
         title={loopMode === 'all' ? 'Loop All Videos' : 'Loop Current Video'}
@@ -128,7 +128,7 @@ function App() {
         className="fixed left-4 sm:left-8 top-1/2 -translate-y-1/2 z-40 group"
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.8, delay: 1.2 }}
+        transition={{ duration: 0.5, delay: 0.2 }}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
         title="Previous Video"
@@ -157,7 +157,7 @@ function App() {
         className="fixed right-4 sm:right-8 top-1/2 -translate-y-1/2 z-40 group"
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.8, delay: 1.2 }}
+        transition={{ duration: 0.5, delay: 0.2 }}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
         title="Next Video"
@@ -185,7 +185,7 @@ function App() {
         className="fixed bottom-20 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 1.4 }}
+        transition={{ duration: 0.5, delay: 0.3 }}
       >
         {backgroundVideos.map((_, index) => (
           <button
@@ -207,7 +207,7 @@ function App() {
         className="fixed top-6 right-6 z-50 p-3 bg-black/50 backdrop-blur-md border border-white/20 rounded-full text-white/80 hover:text-white hover:border-white/40 transition-all"
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.8, delay: 0.8 }}
+        transition={{ duration: 0.5, delay: 0.1 }}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
         title="Show QR Code"
@@ -218,22 +218,17 @@ function App() {
       {/* Main Content - Centered */}
       <div className="absolute inset-0 flex flex-col items-center justify-center z-10 px-6">
         {/* Minimalistic DC Logo */}
-        <motion.div 
-          className="mb-6"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: 0.3 }}
-        >
+        <div className="mb-6">
           <DCLogo />
-        </motion.div>
+        </div>
 
         {/* Artist Name */}
         <motion.h1
           className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-wider mb-2"
           style={{ fontFamily: "'Bebas Neue', 'Anton', sans-serif" }}
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
         >
           DON CICCIO
         </motion.h1>
@@ -241,9 +236,9 @@ function App() {
         {/* Subtitle */}
         <motion.p
           className="text-lg sm:text-xl text-white/60 tracking-[0.3em] uppercase mb-8"
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.4 }}
+          transition={{ duration: 0.5, delay: 0.4 }}
         >
           ARTISTA • PALERMO
         </motion.p>
@@ -251,9 +246,9 @@ function App() {
         {/* Social Links */}
         <motion.div
           className="flex items-center gap-4 sm:gap-6 mb-6"
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.6 }}
+          transition={{ duration: 0.5, delay: 0.5 }}
         >
           {socialLinks.map((social) => (
             <motion.a
@@ -277,7 +272,7 @@ function App() {
           className="text-sm sm:text-base text-white/50 hover:text-white/80 tracking-wide transition-colors"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.8 }}
+          transition={{ duration: 0.5, delay: 0.6 }}
         >
           {email}
         </motion.a>
@@ -288,7 +283,7 @@ function App() {
         className="fixed bottom-6 left-0 right-0 z-10 text-center"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 1, delay: 1 }}
+        transition={{ duration: 0.5, delay: 0.4 }}
       >
         <p className="text-xs sm:text-sm text-white/40 tracking-wide">
             Don Ciccio | 2026 © All rights reserved.
