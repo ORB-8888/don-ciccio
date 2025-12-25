@@ -15,7 +15,7 @@ export function DCLogo() {
         src={logoImage} 
         alt="Don Ciccio" 
         className="relative z-10 w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 object-contain"
-        style={{ transform: 'translateX(5px)' }}
+        style={{ transform: 'translateX(4px)' }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5 }}
