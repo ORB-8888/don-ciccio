@@ -1,5 +1,5 @@
-import { motion, AnimatePresence } from 'framer-motion'
-import { useEffect, useRef, useCallback } from 'react'
+import { motion } from 'framer-motion'
+import { useEffect, useRef, useCallback, useState } from 'react'
 
 // Declare YouTube API types
 declare global {
@@ -17,6 +17,7 @@ declare global {
         ENDED: number
         PLAYING: number
         PAUSED: number
+        BUFFERING: number
       }
     }
     onYouTubeIframeAPIReady: () => void
@@ -35,19 +36,14 @@ interface YTPlayer {
   destroy: () => void
 }
 
-interface VideoBackgroundProps {
-  youtubeId: string
-  isActive?: boolean
-  isMuted?: boolean
-  volume?: number
-  onPlayerReady?: (player: YTPlayer) => void
-  onVideoEnd?: () => void
-}
-
 // Load YouTube API once
 let apiLoaded = false
+let apiLoadPromise: Promise<void> | null = null
+
 const loadYouTubeAPI = (): Promise<void> => {
-  return new Promise((resolve) => {
+  if (apiLoadPromise) return apiLoadPromise
+  
+  apiLoadPromise = new Promise((resolve) => {
     if (apiLoaded && window.YT) {
       resolve()
       return
@@ -77,155 +73,225 @@ const loadYouTubeAPI = (): Promise<void> => {
       resolve()
     }
   })
+  
+  return apiLoadPromise
 }
 
-export function VideoBackground({ youtubeId, isActive = true, isMuted = true, volume = 20, onPlayerReady, onVideoEnd }: VideoBackgroundProps) {
-  const playerRef = useRef<YTPlayer | null>(null)
-  const containerRef = useRef<HTMLDivElement>(null)
-  const playerIdRef = useRef(`yt-player-${youtubeId}-${Date.now()}`)
-  const isPlayerReady = useRef(false)
-  // Store current mute/volume state in refs to access in callbacks
-  const isMutedRef = useRef(isMuted)
-  const volumeRef = useRef(volume)
-  const onVideoEndRef = useRef(onVideoEnd)
+type LoopMode = 'one' | 'all'
 
-  // Keep refs in sync with props
-  useEffect(() => {
-    isMutedRef.current = isMuted
-    volumeRef.current = volume
-    onVideoEndRef.current = onVideoEnd
-  }, [isMuted, volume, onVideoEnd])
-
-  const initPlayer = useCallback(async () => {
-    await loadYouTubeAPI()
-    
-    if (!containerRef.current || playerRef.current) return
-
-    const playerDiv = document.createElement('div')
-    playerDiv.id = playerIdRef.current
-    containerRef.current.appendChild(playerDiv)
-
-    playerRef.current = new window.YT.Player(playerIdRef.current, {
-      videoId: youtubeId,
-      playerVars: {
-        autoplay: 1,
-        mute: 1,
-        loop: 0, // Disable single video loop - we'll handle carousel loop
-        controls: 0,
-        showinfo: 0,
-        rel: 0,
-        modestbranding: 1,
-        playsinline: 1,
-        disablekb: 1,
-        fs: 0,
-        iv_load_policy: 3,
-      },
-      events: {
-        onReady: (event) => {
-          const player = event.target
-          player.playVideo()
-          isPlayerReady.current = true
-          
-          // Apply current mute/volume state immediately after player is ready
-          // This maintains consistency when switching videos
-          if (isMutedRef.current) {
-            player.mute()
-          } else {
-            player.unMute()
-            player.setVolume(volumeRef.current)
-          }
-          
-          onPlayerReady?.(player)
-        },
-        onStateChange: (event) => {
-          // When video ends, go to next video in carousel
-          if (event.data === window.YT.PlayerState.ENDED) {
-            onVideoEndRef.current?.()
-          }
-        },
-      },
-    })
-  }, [youtubeId, onPlayerReady])
-
-  useEffect(() => {
-    if (isActive) {
-      initPlayer()
-    }
-
-    return () => {
-      if (playerRef.current) {
-        playerRef.current.destroy()
-        playerRef.current = null
-        isPlayerReady.current = false
-      }
-    }
-  }, [isActive, initPlayer])
-
-  // Update mute/volume when props change - without affecting video playback
-  useEffect(() => {
-    if (!playerRef.current || !isPlayerReady.current) return
-    
-    try {
-      if (isMuted) {
-        playerRef.current.mute()
-      } else {
-        playerRef.current.unMute()
-        playerRef.current.setVolume(volume)
-      }
-    } catch (e) {
-      // Player might not be fully ready yet
-    }
-  }, [isMuted, volume])
-
-  if (!isActive) return null
-
-  return (
-    <motion.div 
-      className="fixed inset-0 -z-10 overflow-hidden bg-black"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.8 }}
-    >
-      <div className="absolute inset-0 bg-black/40 z-10 pointer-events-none" />
-      <div
-        ref={containerRef}
-        className="absolute top-1/2 left-1/2 min-w-full min-h-full w-auto h-auto pointer-events-none [&>div]:!absolute [&>div]:!top-1/2 [&>div]:!left-1/2 [&>div]:!min-w-full [&>div]:!min-h-full [&>div]:!w-[177.78vh] [&>div]:!h-screen [&>div]:![transform:translate(-50%,-50%)_scale(1.2)] [&>iframe]:!w-full [&>iframe]:!h-full"
-        style={{
-          transform: 'translate(-50%, -50%) scale(1.2)',
-          width: '177.78vh',
-          height: '100vh',
-          minWidth: '100%',
-          minHeight: '56.25vw',
-        }}
-      />
-    </motion.div>
-  )
-}
-
-interface VideoCarouselProps {
+interface PreloadedVideoCarouselProps {
   videos: string[]
   currentIndex: number
   isMuted?: boolean
-  volume?: number
-  onPlayerReady?: (player: YTPlayer) => void
+  loopMode?: LoopMode
   onVideoEnd?: () => void
 }
 
-export function VideoCarousel({ videos, currentIndex, isMuted = true, volume = 20, onPlayerReady, onVideoEnd }: VideoCarouselProps) {
+export function PreloadedVideoCarousel({ 
+  videos, 
+  currentIndex, 
+  isMuted = true, 
+  loopMode = 'all',
+  onVideoEnd 
+}: PreloadedVideoCarouselProps) {
+  const playersRef = useRef<Map<number, YTPlayer>>(new Map())
+  const containersRef = useRef<Map<number, HTMLDivElement>>(new Map())
+  const readyStatesRef = useRef<Map<number, boolean>>(new Map())
+  const [allLoaded, setAllLoaded] = useState(false)
+  
+  // Store props in refs for callbacks
+  const isMutedRef = useRef(isMuted)
+  const loopModeRef = useRef(loopMode)
+  const currentIndexRef = useRef(currentIndex)
+  const onVideoEndRef = useRef(onVideoEnd)
+
+  useEffect(() => {
+    isMutedRef.current = isMuted
+  }, [isMuted])
+
+  useEffect(() => {
+    loopModeRef.current = loopMode
+  }, [loopMode])
+
+  useEffect(() => {
+    currentIndexRef.current = currentIndex
+  }, [currentIndex])
+
+  useEffect(() => {
+    onVideoEndRef.current = onVideoEnd
+  }, [onVideoEnd])
+
+  // Initialize all players on mount
+  const initAllPlayers = useCallback(async () => {
+    await loadYouTubeAPI()
+
+    videos.forEach((videoId, index) => {
+      const container = containersRef.current.get(index)
+      if (!container || playersRef.current.has(index)) return
+
+      const playerId = `yt-player-${videoId}-${index}`
+      const playerDiv = document.createElement('div')
+      playerDiv.id = playerId
+      container.appendChild(playerDiv)
+
+      const player = new window.YT.Player(playerId, {
+        videoId,
+        playerVars: {
+          autoplay: index === 0 ? 1 : 0, // Only autoplay first video
+          mute: 1, // Always start muted (required for autoplay)
+          loop: 0,
+          controls: 0,
+          showinfo: 0,
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1,
+          disablekb: 1,
+          fs: 0,
+          iv_load_policy: 3,
+        },
+        events: {
+          onReady: (event) => {
+            const p = event.target
+            readyStatesRef.current.set(index, true)
+            
+            // Start all videos playing (but muted and paused except active)
+            if (index === currentIndexRef.current) {
+              p.playVideo()
+              p.setVolume(100)
+              if (!isMutedRef.current) {
+                p.unMute()
+              }
+            } else {
+              // Preload by playing briefly then pausing
+              p.mute()
+              p.playVideo()
+              setTimeout(() => {
+                if (index !== currentIndexRef.current) {
+                  p.pauseVideo()
+                }
+              }, 1000)
+            }
+            
+            // Check if all loaded
+            if (readyStatesRef.current.size === videos.length) {
+              setAllLoaded(true)
+            }
+          },
+          onStateChange: (event) => {
+            // Only handle end state for current video
+            if (index !== currentIndexRef.current) return
+            
+            if (event.data === window.YT.PlayerState.ENDED) {
+              if (loopModeRef.current === 'one') {
+                // Loop single video
+                const p = playersRef.current.get(index)
+                p?.seekTo(0, true)
+                p?.playVideo()
+              } else {
+                // Go to next video
+                onVideoEndRef.current?.()
+              }
+            }
+          },
+        },
+      })
+
+      playersRef.current.set(index, player)
+    })
+  }, [videos])
+
+  // Initialize on mount
+  useEffect(() => {
+    initAllPlayers()
+
+    return () => {
+      playersRef.current.forEach((player) => {
+        try {
+          player.destroy()
+        } catch (e) {
+          // Ignore
+        }
+      })
+      playersRef.current.clear()
+      readyStatesRef.current.clear()
+    }
+  }, [initAllPlayers])
+
+  // Handle video switching
+  useEffect(() => {
+    if (!allLoaded) return
+
+    videos.forEach((_, index) => {
+      const player = playersRef.current.get(index)
+      if (!player) return
+
+      try {
+        if (index === currentIndex) {
+          // Active video: play, set volume, handle mute
+          player.seekTo(0, true)
+          player.playVideo()
+          player.setVolume(100)
+          if (isMuted) {
+            player.mute()
+          } else {
+            player.unMute()
+          }
+        } else {
+          // Inactive: pause and mute
+          player.pauseVideo()
+          player.mute()
+        }
+      } catch (e) {
+        // Player might not be ready
+      }
+    })
+  }, [currentIndex, allLoaded, videos, isMuted])
+
+  // Handle mute toggle for active video only
+  useEffect(() => {
+    if (!allLoaded) return
+
+    const player = playersRef.current.get(currentIndex)
+    if (!player) return
+
+    try {
+      if (isMuted) {
+        player.mute()
+      } else {
+        player.unMute()
+        player.setVolume(100)
+      }
+    } catch (e) {
+      // Ignore
+    }
+  }, [isMuted, currentIndex, allLoaded])
+
   return (
-    <AnimatePresence mode="wait">
-      <VideoBackground 
-        key={videos[currentIndex]} 
-        youtubeId={videos[currentIndex]} 
-        isActive={true}
-        isMuted={isMuted}
-        volume={volume}
-        onPlayerReady={onPlayerReady}
-        onVideoEnd={onVideoEnd}
-      />
-    </AnimatePresence>
+    <div className="fixed inset-0 -z-10 overflow-hidden bg-black">
+      <div className="absolute inset-0 bg-black/40 z-10 pointer-events-none" />
+      
+      {videos.map((videoId, index) => (
+        <motion.div
+          key={videoId}
+          ref={(el) => {
+            if (el) containersRef.current.set(index, el)
+          }}
+          className="absolute top-1/2 left-1/2 min-w-full min-h-full w-auto h-auto pointer-events-none [&>div]:!absolute [&>div]:!top-1/2 [&>div]:!left-1/2 [&>div]:!min-w-full [&>div]:!min-h-full [&>div]:!w-[177.78vh] [&>div]:!h-screen [&>div]:![transform:translate(-50%,-50%)_scale(1.2)] [&>iframe]:!w-full [&>iframe]:!h-full"
+          style={{
+            transform: 'translate(-50%, -50%) scale(1.2)',
+            width: '177.78vh',
+            height: '100vh',
+            minWidth: '100%',
+            minHeight: '56.25vw',
+            zIndex: index === currentIndex ? 1 : 0,
+          }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: index === currentIndex ? 1 : 0 }}
+          transition={{ duration: 0.8 }}
+        />
+      ))}
+    </div>
   )
 }
 
-export type { YTPlayer }
+export type { YTPlayer, LoopMode }

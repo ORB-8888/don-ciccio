@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { SpotifyLogo, InstagramLogo, YoutubeLogo, QrCode, X, Copy, Check, CaretLeft, CaretRight, SpeakerHigh, SpeakerSlash } from '@phosphor-icons/react'
+import { SpotifyLogo, InstagramLogo, YoutubeLogo, QrCode, X, Copy, Check, CaretLeft, CaretRight, SpeakerHigh, SpeakerSlash, Repeat, RepeatOnce } from '@phosphor-icons/react'
 import { toast, Toaster } from 'sonner'
 import { QRCodeSVG } from 'qrcode.react'
-import { VideoCarousel } from '@/components/VideoBackground'
+import { PreloadedVideoCarousel, type LoopMode } from '@/components/VideoBackground'
 import { DCLogo } from '@/components/DCLogo'
 
 // YouTube video IDs for the background carousel
@@ -19,7 +19,7 @@ function App() {
   const [copied, setCopied] = useState(false)
   const [currentVideoIndex, setCurrentVideoIndex] = useState(0)
   const [isMuted, setIsMuted] = useState(true)
-  const [volume, setVolume] = useState(20)
+  const [loopMode, setLoopMode] = useState<LoopMode>('all')
 
   const nextVideo = () => {
     setCurrentVideoIndex((prev) => (prev + 1) % backgroundVideos.length)
@@ -67,24 +67,25 @@ function App() {
   return (
     <div className="fixed inset-0 overflow-hidden bg-black">
       {/* Full-screen Video Background Carousel */}
-      <VideoCarousel 
+      <PreloadedVideoCarousel 
         videos={backgroundVideos} 
         currentIndex={currentVideoIndex}
         isMuted={isMuted}
-        volume={volume}
+        loopMode={loopMode}
         onVideoEnd={nextVideo}
       />
 
       {/* Toast notifications */}
       <Toaster position="top-center" theme="dark" />
 
-      {/* Sound Control - Top Left */}
+      {/* Sound & Loop Controls - Top Left */}
       <motion.div
         className="fixed top-6 left-6 z-50 flex items-center gap-3"
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.8, delay: 0.8 }}
       >
+        {/* Mute/Unmute Button */}
         <motion.button
           onClick={() => setIsMuted(!isMuted)}
           className="p-3 bg-black/50 backdrop-blur-md border border-white/20 rounded-full text-white/80 hover:text-white hover:border-white/40 transition-all"
@@ -99,28 +100,20 @@ function App() {
           )}
         </motion.button>
 
-        {/* Volume Slider - Only visible when unmuted */}
-        <AnimatePresence>
-          {!isMuted && (
-            <motion.div
-              className="flex items-center gap-2 px-3 py-2 bg-black/50 backdrop-blur-md border border-white/20 rounded-full"
-              initial={{ opacity: 0, width: 0, paddingLeft: 0, paddingRight: 0 }}
-              animate={{ opacity: 1, width: 'auto', paddingLeft: 12, paddingRight: 12 }}
-              exit={{ opacity: 0, width: 0, paddingLeft: 0, paddingRight: 0 }}
-              transition={{ duration: 0.3 }}
-            >
-              <input
-                type="range"
-                min="0"
-                max="100"
-                value={volume}
-                onChange={(e) => setVolume(Number(e.target.value))}
-                className="w-20 sm:w-24 h-1 bg-white/20 rounded-full appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:cursor-pointer [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:h-3 [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:cursor-pointer"
-              />
-              <span className="text-xs text-white/60 w-8 text-right">{volume}%</span>
-            </motion.div>
+        {/* Loop Mode Toggle */}
+        <motion.button
+          onClick={() => setLoopMode(loopMode === 'all' ? 'one' : 'all')}
+          className="p-3 bg-black/50 backdrop-blur-md border border-white/20 rounded-full text-white/80 hover:text-white hover:border-white/40 transition-all"
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.95 }}
+          title={loopMode === 'all' ? 'Loop All Videos' : 'Loop Current Video'}
+        >
+          {loopMode === 'all' ? (
+            <Repeat className="w-6 h-6" weight="duotone" />
+          ) : (
+            <RepeatOnce className="w-6 h-6" weight="duotone" />
           )}
-        </AnimatePresence>
+        </motion.button>
       </motion.div>
 
       {/* Video Navigation - Left Button */}
@@ -284,7 +277,7 @@ function App() {
         transition={{ duration: 1, delay: 1 }}
       >
         <p className="text-xs sm:text-sm text-white/40 tracking-wide">
-          © 2026 Don Ciccio. All rights reserved.
+            Don Ciccio | 2026 © All rights reserved.
         </p>
       </motion.footer>
 
