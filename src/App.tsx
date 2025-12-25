@@ -21,6 +21,7 @@ function App() {
   const [currentVideoIndex, setCurrentVideoIndex] = useState(0)
   const [isMuted, setIsMuted] = useState(true)
   const [loopMode, setLoopMode] = useState<LoopMode>('all')
+  const [videoReady, setVideoReady] = useState(false)
 
   const nextVideo = () => {
     setCurrentVideoIndex((prev) => (prev + 1) % backgroundVideos.length)
@@ -75,14 +76,19 @@ function App() {
         isMuted={isMuted}
         loopMode={loopMode}
         onVideoEnd={nextVideo}
+        onFirstVideoReady={() => setVideoReady(true)}
       />
 
       {/* Toast notifications */}
       <Toaster position="top-center" theme="dark" />
 
-      {/* Mute/Unmute Button - Top Left */}
-      <motion.button
-        onClick={() => setIsMuted(!isMuted)}
+      {/* UI only renders after video is ready */}
+      <AnimatePresence>
+        {videoReady && (
+          <>
+          {/* Mute/Unmute Button - Top Left */}
+          <motion.button
+            onClick={() => setIsMuted(!isMuted)}
         className="fixed top-6 left-6 z-50 p-3 bg-black/50 backdrop-blur-md border border-white/20 rounded-full text-white/80 hover:text-white hover:border-white/40 transition-all"
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
@@ -199,6 +205,9 @@ function App() {
       <motion.button
         onClick={() => setQrModalOpen(true)}
         className="fixed top-6 right-6 z-50 p-3 bg-black/50 backdrop-blur-md border border-white/20 rounded-full text-white/80 hover:text-white hover:border-white/40 transition-all"
+        initial={{ opacity: 0, x: 20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.8, delay: 0.8 }}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
         title="Show QR Code"
@@ -209,9 +218,14 @@ function App() {
       {/* Main Content - Centered */}
       <div className="absolute inset-0 flex flex-col items-center justify-center z-10 px-6">
         {/* Minimalistic DC Logo */}
-        <div className="mb-6">
+        <motion.div 
+          className="mb-6"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1, delay: 0.3 }}
+        >
           <DCLogo />
-        </div>
+        </motion.div>
 
         {/* Artist Name */}
         <motion.h1
@@ -280,6 +294,9 @@ function App() {
             Don Ciccio | 2026 © All rights reserved.
         </p>
       </motion.footer>
+          </>
+        )}
+      </AnimatePresence>
 
       {/* QR Code Modal */}
       <AnimatePresence>

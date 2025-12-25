@@ -85,6 +85,7 @@ interface PreloadedVideoCarouselProps {
   isMuted?: boolean
   loopMode?: LoopMode
   onVideoEnd?: () => void
+  onFirstVideoReady?: () => void
 }
 
 export function PreloadedVideoCarousel({ 
@@ -92,7 +93,8 @@ export function PreloadedVideoCarousel({
   currentIndex, 
   isMuted = true, 
   loopMode = 'all',
-  onVideoEnd 
+  onVideoEnd,
+  onFirstVideoReady
 }: PreloadedVideoCarouselProps) {
   const playersRef = useRef<Map<number, YTPlayer>>(new Map())
   const containersRef = useRef<Map<number, HTMLDivElement>>(new Map())
@@ -106,6 +108,7 @@ export function PreloadedVideoCarousel({
   const loopModeRef = useRef(loopMode)
   const currentIndexRef = useRef(currentIndex)
   const onVideoEndRef = useRef(onVideoEnd)
+  const onFirstVideoReadyRef = useRef(onFirstVideoReady)
 
   useEffect(() => {
     isMutedRef.current = isMuted
@@ -122,6 +125,10 @@ export function PreloadedVideoCarousel({
   useEffect(() => {
     onVideoEndRef.current = onVideoEnd
   }, [onVideoEnd])
+
+  useEffect(() => {
+    onFirstVideoReadyRef.current = onFirstVideoReady
+  }, [onFirstVideoReady])
 
   // Create a single player
   const createPlayer = useCallback((videoId: string, index: number, autoplay: boolean) => {
@@ -161,6 +168,7 @@ export function PreloadedVideoCarousel({
               p.unMute()
             }
             setFirstVideoReady(true)
+            onFirstVideoReadyRef.current?.()
           } else {
             // Background video - preload by playing briefly then pause
             p.mute()
