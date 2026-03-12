@@ -280,13 +280,35 @@ function App() {
 
       {/* Footer - Bottom Center */}
       <motion.footer
-        className="fixed bottom-6 left-0 right-0 z-10 text-center"
+        className="fixed bottom-0 left-0 right-0 z-10 text-center pb-3"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5, delay: 0.4 }}
       >
-        <p className="text-xs sm:text-sm text-white/40 tracking-wide">
+        <p className="text-xs sm:text-sm text-white/40 tracking-wide mb-2">
             Don Ciccio | 2026 © All rights reserved.
+        </p>
+        <p className="mx-auto w-fit whitespace-nowrap text-[11px] tracking-wide text-white/70 min-[380px]:text-xs sm:text-sm">
+          Designed & developed by{' '}
+          <a
+            href="https://www.linkedin.com/in/g-orbeliani/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold transition-colors duration-300 hover:brightness-125"
+            style={{ color: 'oklch(0.65 0.18 260)' }}
+          >
+            Giorgi Orbeliani
+          </a>
+          {' '}·{' '}
+          <a
+            href="https://expl.one"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold tracking-wider transition-colors duration-300 hover:brightness-125"
+            style={{ color: 'oklch(0.65 0.18 310)' }}
+          >
+            EXPL.ONE
+          </a>
         </p>
       </motion.footer>
           </>
