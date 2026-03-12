@@ -289,7 +289,7 @@ function App() {
             Don Ciccio | 2026 © All rights reserved.
         </p>
         <p className="mx-auto w-fit whitespace-nowrap text-[11px] tracking-wide text-white/70 min-[380px]:text-xs sm:text-sm">
-          Designed & developed by{' '}
+          Designed & Developed by{' '}
           <a
             href="https://www.linkedin.com/in/g-orbeliani/"
             target="_blank"
